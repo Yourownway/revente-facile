@@ -4,30 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Vends ce qui dort chez toi et suis ton bénéfice réel. Gratuit, sans compte, hors connexion.">
-<meta name="theme-color" content="#085041">
+<meta name="theme-color" content="#f3f6fc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#131a30" media="(prefers-color-scheme: dark)">
 <title>Revente facile</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="wrap"><h1>Revente facile</h1><p id="totals" class="num"></p><progress id="bar" max="100" value="0" aria-label="Progression vers l'objectif"></progress></div></header>
-<main class="wrap">
-  <p id="msg" role="status"></p>
+<a class="skip" id="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap"><h1 translate="no">Revente facile</h1><p id="totals" class="num"></p><progress id="bar" max="100" value="0" aria-label="Progression vers l'objectif"></progress></div></header>
+<main class="wrap" id="main" tabindex="-1">
   <section id="v-objets">
     <div id="demo" class="hero" hidden>
-      <h2>Tes placards valent de l'argent.</h2>
-      <p>Note un objet, copie son annonce et vois ce qu'il te rapporte, frais déduits.</p>
-      <p class="free">Gratuit, sans compte, ouvert à tous.</p>
-      <button id="start" class="main">Vendre mon premier objet</button>
-      <button id="seeSoon">Voir ce qui arrive bientôt</button>
+      <h2>Tes placards valent de l’argent.</h2>
+      <div class="sticker">
+        <label for="tryPrice">Si tu le vends</label><output id="tryOut" class="num" for="tryPrice tryFee"></output>
+        <input id="tryPrice" type="range" min="5" max="200" step="5" value="45">
+        <div class="try"><label for="tryFee">Commission</label><select id="tryFee"><option value="0">0 %</option><option value="5" selected>5 %</option><option value="10">10 %</option><option value="15">15 %</option></select></div>
+        <p id="tryNet" class="num" aria-live="polite"></p>
+      </div>
+      <button id="start" class="main">Vendre un objet à ce prix</button>
+      <p>Gratuit, sans compte, ouvert à tous. <a href="#bientot">Voir ce qui arrive bientôt</a></p>
       <p class="soft">Les objets ci-dessous sont des <strong>exemples</strong>. Ils disparaissent dès que tu ajoutes le tien.</p>
     </div>
-    <input id="search" type="search" placeholder="Chercher un objet" aria-label="Chercher un objet">
+    <div id="tools"><input id="search" name="recherche" type="search" autocomplete="off" placeholder="Casque, livre…" aria-label="Chercher un objet">
     <div id="chips" class="chips" role="group" aria-label="Filtrer par étape"></div>
-    <label class="inline">Trier par <select id="sort"><option value="new">Plus récents</option><option value="net">Meilleur bénéfice</option><option value="name">Nom</option></select></label>
+    <label class="inline">Trier par <select id="sort"><option value="new">Plus récents</option><option value="net">Meilleur bénéfice</option><option value="name">Nom</option></select></label></div>
     <ul id="list"></ul>
-    <button id="add" class="main fab">+ Ajouter un objet</button>
+    <button id="add" class="main fab">+ Ajouter</button>
   </section>
   <section id="v-bilan" hidden>
     <h2>Bilan</h2><dl id="stats" class="num"></dl>
@@ -51,35 +55,37 @@
     <label>Commission habituelle (%)<input id="defFee" type="number" inputmode="decimal" min="0" max="99" step="0.1"></label>
     <label>Relancer une annonce après (jours)<input id="days" type="number" inputmode="numeric" min="1" max="365"></label>
     <h2>Application</h2>
-    <button id="shareApp">Partager l'application</button>
-    <button id="install" hidden>Installer l'application</button>
+    <button id="shareApp">Partager l’application</button>
+    <button id="install" hidden>Installer l’application</button>
     <p class="soft">Sur iPhone : Partager, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer ».</p>
     <h2>Sauvegarde</h2>
     <button id="export">Enregistrer une sauvegarde</button><button id="import">Ouvrir une sauvegarde</button><input id="file" type="file" accept=".json,application/json" hidden>
     <h2>Tes données</h2>
-    <p class="soft">Tes objets et photos restent dans ce navigateur : l'application ne les envoie nulle part. Vider ses données les efface. En ligne, le site est hébergé par GitHub Pages, qui peut enregistrer l'adresse IP des visiteurs.</p>
+    <p class="soft">Tes objets et photos restent dans ce navigateur : l’application ne les envoie nulle part. Vider ses données les efface. En ligne, le site est hébergé par GitHub Pages, qui peut enregistrer l'adresse IP des visiteurs.</p>
     <p class="soft">En France, vendre ses affaires d'occasion est en général non imposable, avec des exceptions. Acheter pour revendre est une activité à déclarer. Vérifie sur impots.gouv.fr. Aucun gain n'est garanti.</p>
   </section>
 </main>
-<nav aria-label="Navigation"><div class="wrap"><button data-v="objets">Objets</button><button data-v="bilan">Bilan</button><button data-v="idees">Idées</button><button data-v="bientot">Bientôt</button><button data-v="plus">Plus</button></div></nav>
+<nav aria-label="Navigation"><div class="wrap"><a href="#objets" data-v="objets">Objets</a><a href="#bilan" data-v="bilan">Bilan</a><a href="#idees" data-v="idees">Idées</a><a href="#bientot" data-v="bientot">Bientôt</a><a href="#plus" data-v="plus">Plus</a></div></nav>
+<div id="toast"><p id="msg" role="status"></p><button id="undo" hidden>Annuler</button></div>
 <dialog id="sheet" aria-labelledby="formtitle">
-<form id="form" novalidate>
+<form id="form" novalidate autocomplete="off">
   <div class="top"><button type="button" id="close">Fermer</button><h2 id="formtitle">Objet</h2><button class="main">Enregistrer</button></div>
+  <div class="pic"><img id="thumb" width="72" height="72" alt="Photo de l’objet" hidden><button type="button" id="pick">Ajouter une photo</button><button type="button" id="nopic" hidden>Retirer</button><input id="photoFile" type="file" accept="image/*" hidden></div>
+  <label>Objet<input id="name" maxlength="80" placeholder="Casque audio…" aria-describedby="err"></label>
   <p id="err" class="bad" role="alert"></p>
-  <div class="pic"><img id="thumb" alt="Photo de l'objet" hidden><button type="button" id="pick">Ajouter une photo</button><button type="button" id="nopic" hidden>Retirer</button><input id="photoFile" type="file" accept="image/*" hidden></div>
-  <label>Objet<input id="name" maxlength="80" placeholder="Casque audio"></label>
   <div class="pair"><label>Étape<select id="step"></select></label><label>État<select id="state"><option>Neuf</option><option>Très bon état</option><option selected>Bon état</option><option>Satisfaisant</option><option>Pour pièces</option></select></label>
-  <label>Prix de vente (€)<input id="price" type="number" inputmode="decimal" min="0" step="0.01"></label>
+  <label>Prix de vente (€)<input id="price" type="number" inputmode="decimal" min="0" step="0.01" aria-describedby="err"></label>
+  <label>Je veux gagner (€)<input id="want" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+  <button type="button" id="usemin" hidden></button>
+  <details id="costs"><summary>Frais et temps passé</summary><div class="pair">
   <label>Commission (%)<input id="fee" type="number" inputmode="decimal" min="0" max="99" step="0.1"></label>
   <label>Coût d'achat (€)<input id="cost" type="number" inputmode="decimal" min="0" step="0.01"></label>
   <label>Envoi à ta charge (€)<input id="ship" type="number" inputmode="decimal" min="0" step="0.01"></label>
-  <label>Temps (minutes)<input id="time" type="number" inputmode="numeric" min="0"></label>
-  <label>Je veux gagner (€)<input id="want" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
-  <p id="result" class="num"></p><button type="button" id="usemin" hidden></button>
+  <label>Temps (minutes)<input id="time" type="number" inputmode="numeric" min="0"></label></div></details>
   <label>Détails (marque, taille, défauts)<textarea id="details" rows="3" maxlength="1500"></textarea></label>
   <label>Annonce<textarea id="ad" rows="8" readonly></textarea></label>
-  <div class="pair"><button type="button" id="copy">Copier l'annonce</button><button type="button" id="share" hidden>Partager</button><button type="button" id="dup">Dupliquer</button><button type="button" class="danger" id="del">Supprimer</button></div>
-  <button type="button" id="soldBtn" class="main">C'est vendu</button>
+  <div class="pair"><button type="button" id="copy">Copier l’annonce</button><button type="button" id="share" hidden>Partager</button><button type="button" id="dup">Dupliquer</button><button type="button" class="danger" id="del">Supprimer</button></div>
+  <div class="foot"><p id="result" class="num" aria-live="polite"></p><button type="button" id="soldBtn" class="main">C’est vendu</button></div>
 </form></dialog>
 <script src="app.js"></script>
 </body>
